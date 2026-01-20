@@ -1,0 +1,813 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Stobe株式会社｜映像サービス 見積書自動生成</title>
+  <style>
+    :root{
+      --navy:#0b1f3b;
+      --blue:#1e5eff;
+      --ink:#0d1526;
+      --muted:#5a667a;
+      --line:#e6ebf3;
+      --bg:#f6f8fc;
+      --card:#ffffff;
+      --danger:#c0392b;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Hiragino Kaku Gothic ProN","Noto Sans JP","Yu Gothic", "Meiryo", Arial, sans-serif;
+      color:var(--ink);
+      background:linear-gradient(180deg,#f7f9ff 0%, #f3f6ff 60%, #f6f8fc 100%);
+    }
+    header{
+      background:var(--navy);
+      color:#fff;
+      padding:14px 16px;
+      position:sticky; top:0; z-index:10;
+      box-shadow:0 6px 18px rgba(11,31,59,.18);
+    }
+    header .title{
+      text-align:center;
+      font-weight:800;
+      letter-spacing:.04em;
+    }
+    header .subtitle{
+      text-align:center;
+      font-size:12px;
+      opacity:1;
+      color:#cfe0ff;
+      margin-top:4px;
+    }
+    .wrap{max-width:1200px; margin:16px auto; padding:0 14px;}
+    .grid{
+      display:grid;
+      grid-template-columns: 1fr 440px;
+      gap:14px;
+      align-items:start;
+    }
+    @media (max-width: 980px){
+      .grid{grid-template-columns:1fr;}
+      .right{position:static;}
+    }
+    .card{
+      background:var(--card);
+      border:1px solid var(--line);
+      border-radius:14px;
+      box-shadow:0 10px 26px rgba(11,31,59,.06);
+      overflow:hidden;
+    }
+    .card h2{
+      margin:0;
+      padding:14px 16px;
+      font-size:14px;
+      border-bottom:1px solid var(--line);
+      background:linear-gradient(90deg,#f4f7ff, #ffffff);
+      display:flex; align-items:center; justify-content:space-between;
+      gap:10px;
+    }
+    .badge{
+      font-size:12px;
+      padding:4px 10px;
+      border-radius:999px;
+      background:#e9f0ff;
+      color:#123a9b;
+      border:1px solid #d7e3ff;
+      white-space:nowrap;
+    }
+    .section{padding:14px 16px;}
+    label{display:block; font-size:12px; color:var(--muted); margin-bottom:6px;}
+    input, textarea, select{
+      width:100%;
+      padding:10px 12px;
+      border:1px solid #d7deea;
+      border-radius:10px;
+      background:#fff;
+      color:var(--ink);
+      outline:none;
+      font-size:14px;
+    }
+    textarea{min-height:70px; resize:vertical;}
+    input:focus, textarea:focus, select:focus{border-color:#9bb6ff; box-shadow:0 0 0 4px rgba(30,94,255,.12);}
+    .row{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+    @media (max-width: 980px){ .row{grid-template-columns:1fr;} }
+
+    .controls{
+      display:flex; gap:10px; flex-wrap:wrap;
+      padding:14px 16px;
+      border-top:1px solid var(--line);
+      background:#fbfcff;
+    }
+    .btn{
+      border:1px solid #cfd8ea;
+      background:#fff;
+      color:var(--ink);
+      padding:10px 12px;
+      border-radius:12px;
+      cursor:pointer;
+      font-weight:700;
+      font-size:13px;
+    }
+    .btn.primary{
+      background:var(--blue);
+      border-color:var(--blue);
+      color:#fff;
+      box-shadow:0 12px 24px rgba(30,94,255,.22);
+    }
+    .btn.danger{
+      background:#fff;
+      border-color:#f0c6c2;
+      color:var(--danger);
+    }
+    .btn:active{transform:translateY(1px)}
+    .muted{color:var(--muted); font-size:12px; line-height:1.5;}
+
+    details{border:1px solid var(--line); border-radius:12px; overflow:hidden; background:#fff; margin-bottom:10px;}
+    details summary{
+      list-style:none;
+      cursor:pointer;
+      padding:12px 14px;
+      font-weight:800;
+      background:linear-gradient(90deg,#f4f7ff,#ffffff);
+      display:flex; align-items:center; justify-content:space-between;
+    }
+    details summary::-webkit-details-marker{display:none;}
+    .items{padding:10px 12px;}
+    .item{
+      display:grid;
+      grid-template-columns: 1fr 110px 120px;
+      gap:10px;
+      padding:10px 8px;
+      border-bottom:1px dashed #e8edf6;
+      align-items:center;
+    }
+    .item:last-child{border-bottom:none;}
+    .name{font-weight:700;}
+    .price{font-size:12px; color:var(--muted);}
+    .qty input{
+      text-align:right;
+      padding:9px 10px;
+      border-radius:10px;
+    }
+    .yen{ text-align:right; font-weight:800;}
+    .yen small{display:block; font-weight:600; color:var(--muted);}
+    .tiny{font-size:11px;color:var(--muted);}
+    .right{
+      position:sticky;
+      top:78px;
+    }
+
+    /* Preview */
+    .doc{
+      padding:16px;
+      background:#fff;
+    }
+    .doc .head{
+      display:flex; justify-content:space-between; gap:14px;
+      border-bottom:2px solid var(--navy);
+      padding-bottom:10px;
+      margin-bottom:12px;
+    }
+    .doc .head .left h1{
+      margin:0;
+      font-size:18px;
+      letter-spacing:.08em;
+    }
+    .doc .head .left .fixed{
+      margin-top:8px;
+      font-size:13px;
+      font-weight:800;
+      color:var(--navy);
+    }
+    .doc .head .right{
+      position:static;
+      text-align:right;
+      font-size:12px;
+      color:var(--muted);
+    }
+    .doc table{
+      width:100%;
+      border-collapse:collapse;
+      font-size:12px;
+    }
+    .doc th,.doc td{
+      border:1.5px solid #b8c4d9;
+      padding:8px 8px;
+      vertical-align:top;
+    }
+    .doc th{
+      background:#f2f6ff;
+      color:#0c1a33;
+      text-align:left;
+    }
+    .doc .totals{
+      margin-top:10px;
+      display:grid;
+      grid-template-columns: 1fr;
+      gap:8px;
+    }
+    .totals .box{
+      border:1.5px solid #b8c4d9;
+      border-radius:12px;
+      overflow:hidden;
+    }
+    .totals .box .line{
+      display:flex; justify-content:space-between;
+      padding:10px 12px;
+      border-bottom:1.5px solid #b8c4d9;
+      font-size:13px;
+    }
+    .totals .box .line:last-child{border-bottom:none;}
+    .totals .box .line strong{color:#06152f;}
+    .totals .grand{
+      background:linear-gradient(90deg,#0b1f3b,#133a7a);
+      color:#fff;
+      font-weight:900;
+    }
+    .totals .grand strong{color:#fff;}
+    .totals .grand,
+    .totals .grand *{color:#fff !important;}
+    .doc .foot{
+      margin-top:12px;
+      font-size:11px;
+      color:var(--muted);
+      line-height:1.55;
+    }
+    .doc .company{
+      margin-top:10px;
+      border-top:1px dashed #d9e2f0;
+      padding-top:10px;
+      font-size:11px;
+      color:#24324d;
+      line-height:1.6;
+    }
+
+    /* Print */
+    
+    /* Fit to one page (print) */
+    #printArea{ transform-origin: top left; }
+@page{ size:A4 portrait; margin:16mm; }
+    @media print{
+      /* Print border boost */
+      #printArea table,
+      #printArea th,
+      #printArea td{
+        border-color:#6e7f9e !important;
+      }
+      #printArea th, #printArea td{
+        border-width:2px !important;
+      }
+      #printArea .totals .box{
+        border:2px solid #6e7f9e !important;
+      }
+      #printArea .totals .box .line{
+        border-bottom:2px solid #6e7f9e !important;
+      }
+
+      /* Print header layout fix */
+      #printArea .head{
+        display:grid !important;
+        grid-template-columns: 1.2fr 0.8fr !important;
+        gap: 12px !important;
+        align-items:start !important;
+      }
+      #printArea .head .left{
+        display:block !important;
+      }
+      #printArea .head .right{
+        display:block !important;
+        text-align:right !important;
+      }
+      #printArea .head .left h1{
+        font-size:18px !important;
+        margin:0 0 6px 0 !important;
+      }
+      #printArea .head .left .fixed{
+        font-size:13px !important;
+      }
+
+      /* Print: A4 portrait, only the quote area */
+      header, .controls, .no-print, .left{display:none !important;}
+      .grid{grid-template-columns:1fr !important;}
+      .right{position:static !important; top:auto !important;}
+      .card{box-shadow:none !important; border:none !important; border-radius:0 !important;}
+      #printArea{width:100% !important; transform-origin: top left; box-shadow:none !important;}
+      body{background:#fff !important;}
+      #printArea{page-break-inside: avoid;}
+      table, .totals, .company, .foot{page-break-inside: avoid;}
+    
+      header, .controls, .no-print {display:none !important;}
+      body{background:#fff;}
+      .wrap{max-width:none; margin:0; padding:0;}
+      .grid{grid-template-columns:1fr;}
+      .card{box-shadow:none; border:none; border-radius:0;}
+      .right{position:static; top:auto;}
+      .doc{padding:0;}
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="title">Stobe株式会社｜見積書自動生成（映像サービス）</div>
+    <div class="subtitle"></div>
+  </header>
+
+  <div class="wrap">
+    <div class="grid">
+      <!-- LEFT -->
+      <div class="left">
+        <div class="card">
+          <h2>1) お客様情報 <span class="badge">入力は印刷に反映</span></h2>
+          <div class="section">
+            <div class="row">
+              <div>
+                <label>宛名（会社名/ご担当者名）</label>
+                <input id="toName" placeholder="例）株式会社○○ 御中 / ○○様" />
+              </div>
+              <div>
+                <label>発行日</label>
+                <input id="issueDate" type="date" />
+              </div>
+            </div>
+            <div class="row" style="margin-top:10px;">
+              <div>
+                <label>ご担当者名（見積書では「様」付きで表示）</label>
+                <input id="toPerson" placeholder="例）山田 太郎" />
+              </div>
+              <div>
+                <label>（任意）部署名</label>
+                <input id="toDept" placeholder="例）マーケティング部" />
+              </div>
+            </div>
+
+            <div class="row" style="margin-top:10px;">
+              <div>
+                <label>件名（固定）</label>
+                <input value="概算御見積" disabled />
+              </div>
+              <div>
+                <label>件名補足（自由入力）</label>
+                <input id="subjectNote" placeholder="例）会社紹介動画一式 / まずは概算 など" />
+              </div>
+            </div>
+            <div style="margin-top:10px;">
+              <label>備考（自由入力）</label>
+              <textarea id="remarks" placeholder="例）撮影日は別途調整。交通費・宿泊費は実費。など"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:14px;">
+          <h2>
+            2) サービス選択（数量入力）
+            <span class="badge no-print">即時計算</span>
+          </h2>
+
+          <div class="section">
+            <div class="muted" style="margin-bottom:10px;">
+              数量を入れると右の見積プレビューが更新されます。数量は「0」または空欄で未選択扱いです。
+            </div>
+
+            <div class="controls no-print" style="padding:0; border:none; background:transparent; margin-bottom:10px;">
+              <button class="btn" id="openAll">全て開く</button>
+              <button class="btn" id="closeAll">全て閉じる</button>
+            </div>
+
+            <div id="catalog"></div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:14px;">
+          <h2>3) 選択中の項目 <span class="badge" id="selectedCount">0件</span></h2>
+          <div class="section">
+            <div id="selectedList" class="muted">まだ選択されていません（数量を入力してください）。</div>
+          </div>
+        </div>
+
+        <div class="controls no-print">
+          <button class="btn primary" id="printBtn">印刷 / PDF保存</button>
+          <button class="btn danger" id="resetBtn">数量をリセット</button>
+        </div>
+
+        <div class="muted" style="padding: 0 6px 18px;">
+          ※見積書は税別で作成。支払い期限は、発行月の末日で締めて、翌月末です。有効期限は3ヶ月。
+        </div>
+      </div>
+
+      <!-- RIGHT -->
+      <div class="right">
+        <div class="card">
+          <h2 class="no-print" style="border-bottom:none; background:transparent; padding:0; height:0; overflow:hidden;">&nbsp;</h2>
+          <div class="doc" id="printArea" style="padding-top:16px;">
+            <div class="head">
+              <div class="left">
+                <h1>御見積書</h1>
+                <div class="fixed">件名：概算御見積 <span id="subjectNoteView" class="tiny"></span></div>
+              </div>
+              <div class="right">
+                <div>発行日：<span id="issueDateView">-</span></div>
+                <div style="margin-top:6px;">宛名：<span id="toNameView">-</span></div>
+                <div style="margin-top:6px;">ご担当者：<span id="toPersonView">-</span></div>
+              </div>
+            </div>
+
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:48%;">項目</th>
+                  <th style="width:12%;">数量</th>
+                  <th style="width:20%;">単価</th>
+                  <th style="width:20%;">金額</th>
+                </tr>
+              </thead>
+              <tbody id="quoteRows">
+                <tr><td colspan="4" class="muted">数量を入力するとここに明細が表示されます。</td></tr>
+              </tbody>
+            </table>
+
+            <div class="totals">
+              <div class="box">
+                <div class="line"><span>小計</span><strong id="subTotal">¥0</strong></div>
+                <div class="line"><span>諸経費（10%）</span><strong id="expense">¥0</strong></div>
+                <div class="line"><span>税抜合計</span><strong id="preTax">¥0</strong></div>
+                <div class="line"><span>消費税（10%）</span><strong id="tax">¥0</strong></div>
+                <div class="line grand"><span>合計（税込）</span><strong id="grandTotal">¥0</strong></div>
+              </div>
+            </div>
+
+            <div class="foot">
+              <div><strong>備考：</strong><span id="remarksView">-</span></div>
+              <div style="margin-top:6px;">
+                <strong>支払い期限：</strong>発行月末締め・翌月末払い　
+                <strong>有効期限：</strong>発行日より3ヶ月　
+                <strong>表示：</strong>税別見積（別途、消費税計上）
+              </div>
+            </div>
+
+            <div class="company">
+              <div style="font-weight:900; color:var(--navy);">Stobe株式会社</div>
+              <div>〒060-0063　北海道札幌市中央区南3条西8丁目4-2-105</div>
+              <div>TEL：011-501-0602　MAIL：contact&#64;stobe-studio&#46;net</div>
+            </div>
+          </div>
+
+          <div class="controls no-print">
+            <button class="btn primary" id="printBtn2">この見積を印刷 / PDF保存</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const CATALOG = [
+    {
+      cat: "撮影",
+      items: [
+        { id:"v-shoot-1", name:"動画撮影　1day", unit:"day", price: 75000 },
+        { id:"v-shoot-2", name:"動画撮影アシスタント　1day", unit:"day", price: 40000 },
+        { id:"v-shoot-3", name:"音声収録　1day", unit:"day", price: 50000 },
+        { id:"v-shoot-4", name:"ドローン撮影兼務　1day", unit:"day", price: 80000 },
+        { id:"v-shoot-5", name:"ドローンFPV専門　1day", unit:"day", price: 300000 },
+      ]
+    },
+    {
+      cat: "撮影機材",
+      items: [
+        { id:"v-gear-1", name:"シネマカメラ一式　1day", unit:"day", price: 20000 },
+        { id:"v-gear-2", name:"特殊撮影（ジンバル）1day", unit:"day", price: 5000 },
+        { id:"v-gear-3", name:"簡易照明（2灯）1day", unit:"day", price: 15000 },
+        { id:"v-gear-4", name:"音声機材　1day", unit:"day", price: 20000 },
+        { id:"v-gear-5", name:"ワイヤレスマイク　1day", unit:"day", price: 8000 },
+      ]
+    },
+    {
+      cat: "動画編集",
+      items: [
+        { id:"v-edit-1", name:"ディレクション費　1式", unit:"set", price: 10000 },
+        { id:"v-edit-2", name:"基本編集費　1式", unit:"set", price: 100000 },
+        { id:"v-edit-3", name:"本編編集　1本", unit:"本", price: 200000 },
+        { id:"v-edit-4", name:"カラーグレーディング　1式", unit:"set", price: 80000 },
+        { id:"v-edit-5", name:"動画納品　1式", unit:"set", price: 50000 },
+        { id:"v-edit-6", name:"写真納品（30枚）　1式", unit:"set", price: 30000 },
+      ]
+    },
+    {
+      cat: "オプション",
+      items: [
+        { id:"v-opt-1", name:"ドローン撮影許諾申請　1箇所", unit:"箇所", price: 50000 },
+        { id:"v-opt-2", name:"動画撮影許諾申請　1箇所", unit:"箇所", price: 35000 },
+        { id:"v-opt-3", name:"機械音声ナレーション　1分", unit:"分", price: 20000 },
+        { id:"v-opt-4", name:"外国語ナレーション　1本", unit:"本", price: 150000 },
+        { id:"v-opt-5", name:"物撮り（スタジオ撮影）　基本¥150,000 + ¥70,000/商品", unit:"式", price: 150000 },
+        { id:"v-opt-6", name:"物撮り（スタジオ撮影）　追加/商品", unit:"商品", price: 70000 },
+      ]
+    },
+    {
+      cat: "出張関連",
+      items: [
+        { id:"v-trip-1", name:"ロケ出張費（1時間移動）　12,000 / 名", unit:"名", price: 12000 },
+        { id:"v-trip-2", name:"スタッフ出張費（地方）　¥45,000 / 名", unit:"名", price: 45000 },
+        { id:"v-trip-3", name:"移動交通費 … 実費請求（新幹線／航空券／タクシーなど）", unit:"式", price: 0 },
+        { id:"v-trip-4", name:"宿泊費 … 実費請求", unit:"式", price: 0 },
+      ]
+    },
+  ];
+
+  const yen = (n)=> "¥" + Math.round(n).toLocaleString("ja-JP");
+  const num = (v)=> {
+    if(v === "" || v === null || v === undefined) return 0;
+    const x = Number(v);
+    if(!isFinite(x)) return 0;
+    return x < 0 ? 0 : x;
+  };
+
+  function todayISO(){
+    const d = new Date();
+    const z = new Date(d.getTime() - d.getTimezoneOffset()*60000);
+    return z.toISOString().slice(0,10);
+  }
+
+  // Build catalog UI
+  const catalogEl = document.getElementById("catalog");
+  function buildCatalog(){
+    catalogEl.innerHTML = "";
+    CATALOG.forEach((group, gi)=>{
+      const details = document.createElement("details");
+      details.open = true;
+
+      const summary = document.createElement("summary");
+      summary.innerHTML = `<span>${group.cat}</span><span class="tiny">数量入力 → 即時計算</span>`;
+      details.appendChild(summary);
+
+      const itemsWrap = document.createElement("div");
+      itemsWrap.className = "items";
+
+      group.items.forEach(item=>{
+        const row = document.createElement("div");
+        row.className = "item";
+        row.innerHTML = `
+          <div>
+            <div class="name">${item.name}</div>
+            <div class="price">単価：${yen(item.price)}</div>
+          </div>
+          <div class="qty">
+            <input inputmode="numeric" type="number" min="0" step="1" placeholder="0" data-id="${item.id}" />
+            <div class="tiny" style="text-align:right;">単位：${item.unit}</div>
+          </div>
+          <div class="yen">
+            <small>金額</small>
+            <span id="amt-${item.id}">¥0</span>
+          </div>
+        `;
+        itemsWrap.appendChild(row);
+      });
+
+      details.appendChild(itemsWrap);
+      catalogEl.appendChild(details);
+    });
+  }
+
+  function getAllInputs(){
+    return Array.from(document.querySelectorAll('input[data-id]'));
+  }
+
+  function getSelected(){
+    const inputs = getAllInputs();
+    const map = new Map();
+    CATALOG.forEach(g=>g.items.forEach(i=>map.set(i.id,i)));
+
+    const selected = [];
+    inputs.forEach(inp=>{
+      const q = num(inp.value);
+      if(q > 0){
+        const item = map.get(inp.dataset.id);
+        const amount = q * item.price;
+        selected.push({ ...item, qty:q, amount });
+      }
+    });
+    return selected;
+  }
+
+  function renderSelectedList(selected){
+    const box = document.getElementById("selectedList");
+    document.getElementById("selectedCount").textContent = `${selected.length}件`;
+
+    if(selected.length === 0){
+      box.className = "muted";
+      box.textContent = "まだ選択されていません（数量を入力してください）。";
+      return;
+    }
+
+    const rows = selected.map(s=>`
+      <div style="display:grid; grid-template-columns: 1fr 70px 110px 120px; gap:10px; padding:8px 0; border-bottom:1px dashed #e7edf7; align-items:center;">
+        <div style="font-weight:800;">${s.name}</div>
+        <div style="text-align:right;">${s.qty}</div>
+        <div style="text-align:right; color:#52627a;">${yen(s.price)}</div>
+        <div style="text-align:right; font-weight:900;">${yen(s.amount)}</div>
+      </div>
+    `).join("");
+
+    box.className = "";
+    box.innerHTML = `
+      <div style="font-size:12px; color:#5a667a; margin-bottom:8px;">選択済みの明細（名称 / 数量 / 単価 / 金額）</div>
+      <div>${rows}</div>
+    `;
+  }
+
+  function renderQuoteRows(selected){
+    const tbody = document.getElementById("quoteRows");
+    if(selected.length === 0){
+      tbody.innerHTML = `<tr><td colspan="4" class="muted">数量を入力するとここに明細が表示されます。</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = selected.map(s=>`
+      <tr>
+        <td>${s.name}</td>
+        <td style="text-align:right;">${s.qty}</td>
+        <td style="text-align:right;">${yen(s.price)}</td>
+        <td style="text-align:right; font-weight:800;">${yen(s.amount)}</td>
+      </tr>
+    `).join("");
+  }
+
+  function calcTotals(selected){
+    const sub = selected.reduce((a,b)=>a+b.amount,0);
+    const expense = sub * 0.10;
+    const preTax = sub + expense;
+    const tax = preTax * 0.10;
+    const grand = preTax + tax;
+    return {sub, expense, preTax, tax, grand};
+  }
+
+  function updateAmounts(){
+    const map = new Map();
+    CATALOG.forEach(g=>g.items.forEach(i=>map.set(i.id,i)));
+
+    // left inline amounts
+    getAllInputs().forEach(inp=>{
+      const item = map.get(inp.dataset.id);
+      const q = num(inp.value);
+      const amount = q * item.price;
+      document.getElementById("amt-"+item.id).textContent = yen(amount);
+    });
+
+    const selected = getSelected();
+    renderSelectedList(selected);
+    renderQuoteRows(selected);
+
+    const t = calcTotals(selected);
+    document.getElementById("subTotal").textContent = yen(t.sub);
+    document.getElementById("expense").textContent = yen(t.expense);
+    document.getElementById("preTax").textContent = yen(t.preTax);
+    document.getElementById("tax").textContent = yen(t.tax);
+    document.getElementById("grandTotal").textContent = yen(t.grand);
+  }
+
+  function syncHeaderFields(){
+    const toName = (document.getElementById("toName")?.value || "").trim() || "-";
+    const issueDate = document.getElementById("issueDate")?.value || "-";
+
+    const subjectNote = (document.getElementById("subjectNote")?.value || "").trim();
+    const remarks = (document.getElementById("remarks")?.value || "").trim() || "-";
+
+    const toDept = (document.getElementById("toDept")?.value || "").trim();
+    const toPersonRaw = (document.getElementById("toPerson")?.value || "").trim();
+    const toPersonFull = toPersonRaw
+      ? (toDept ? `${toDept} / ${toPersonRaw}様` : `${toPersonRaw}様`)
+      : "-";
+
+    const toNameView = document.getElementById("toNameView");
+    if(toNameView) toNameView.textContent = toName;
+
+    const issueDateView = document.getElementById("issueDateView");
+    if(issueDateView) issueDateView.textContent = issueDate;
+
+    const subjectNoteView = document.getElementById("subjectNoteView");
+    if(subjectNoteView) subjectNoteView.textContent = subjectNote ? `（${subjectNote}）` : "";
+
+    const remarksView = document.getElementById("remarksView");
+    if(remarksView) remarksView.textContent = remarks;
+
+    const toPersonView = document.getElementById("toPersonView");
+    if(toPersonView) toPersonView.textContent = toPersonFull;
+  }
+
+  function setAllDetails(open){
+    document.querySelectorAll("details").forEach(d=>d.open = open);
+  }
+
+  function resetAll(){
+    getAllInputs().forEach(i=>i.value="");
+    updateAmounts();
+  }
+
+  // init
+  buildCatalog();
+  document.getElementById("issueDate").value = todayISO();
+  syncHeaderFields();
+  updateAmounts();
+
+  // events
+  document.addEventListener("input", (e)=>{
+    if(e.target.matches("input[data-id]")) updateAmounts();
+    if(["toName","toPerson","toDept","issueDate","subjectNote","remarks"].includes(e.target.id)) syncHeaderFields();
+  });
+  document.getElementById("openAll").addEventListener("click", ()=>setAllDetails(true));
+  document.getElementById("closeAll").addEventListener("click", ()=>setAllDetails(false));
+document.getElementById("resetBtn").addEventListener("click", ()=>{
+    if(confirm("数量をすべてリセットします。よろしいですか？")) resetAll();
+  });
+</script>
+
+<script>
+  // Fit printArea into one A4 page by reducing font-size/line-height if needed.
+  // This runs right before printing.
+  (function(){
+    function mmToPx(mm){
+      // CSS px are 96 dpi reference; 1in=25.4mm
+      return (mm/25.4) * 96;
+    }
+
+    window.fitPrintToOnePage = function(){
+      const area = document.getElementById('printArea');
+      if(!area) return;
+
+      // Reset any previous scaling
+      area.style.transform = '';
+
+      // A4 portrait size in px at 96dpi
+      const pageW = mmToPx(210);
+      const pageH = mmToPx(297);
+
+      // Use the @page margin value (keep consistent with CSS)
+      const margin = mmToPx(16);
+      const availW = pageW - margin*2;
+      const availH = pageH - margin*2;
+
+      // Measure current size
+      const rect = area.getBoundingClientRect();
+      let scaleW = availW / rect.width;
+      let scaleH = availH / rect.height;
+      let scale = Math.min(scaleW, scaleH, 1);
+
+      // If content is too tall, apply scaling
+      if(scale < 1){
+        area.style.transform = `scale(${scale})`;
+      }
+    }
+
+    // Best-effort hooks
+    window.addEventListener('beforeprint', fitPrintToOnePage);
+
+    // Some browsers (esp. Chromium) don't always fire beforeprint reliably
+    // so we also patch the print buttons to call fit first.
+    function patchPrintButtons(){
+      ['printBtn','printBtn2'].forEach(id=>{
+        const btn = document.getElementById(id);
+        if(!btn) return;
+        btn.addEventListener('click', ()=>{
+          try{ fitPrintToOnePage(); }catch(e){}
+          // slight delay helps layout settle
+          /* printing is handled by main buttons */
+        });
+      });
+    }
+
+    // If original code already binds window.print() directly, we still keep those;
+    // this patch adds another listener earlier. To avoid double print, we stop original when possible.
+    // However simplest is to remove existing listeners; we don't have direct references.
+    // Users can also use browser Ctrl/Cmd+P.
+
+    /* button printing is handled by window.__stobePrintBind */
+  })();
+</script>
+
+
+<script>
+  // Safe print binding (single dialog)
+  window.__stobePrintBind = function(){
+    function fit(){
+      try{ if(typeof window.fitPrintToOnePage === 'function') window.fitPrintToOnePage(); }catch(e){}
+    }
+    function doPrint(){
+      fit();
+      window.print();
+    }
+    const b1 = document.getElementById('printBtn');
+    if(b1) b1.onclick = doPrint;
+    const b2 = document.getElementById('printBtn2');
+    if(b2) b2.onclick = doPrint;
+  };
+  if(document.readyState === 'loading'){
+    document.addEventListener('DOMContentLoaded', window.__stobePrintBind);
+  }else{
+    window.__stobePrintBind();
+  }
+</script>
+
+</body>
+</html>
